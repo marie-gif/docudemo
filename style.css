@@ -52,3 +52,6 @@ input[type=color] { width:56px; height:42px; padding:2px; }
 #page-entete, #page-pied { text-align:center; font-size:12px; }
 #page::after { content:attr(data-filigrane); position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:56px; font-weight:700; color:#888; opacity:.18; transform:rotate(-25deg); pointer-events:none; }
 .modele { margin-top:20px; }
+/* Import et dictée */
+summary { cursor:pointer; } #importation details p { overflow-wrap:anywhere; }
+#importation input { max-width:100%; } #etat-dictee { font-size:13px; }
