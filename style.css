@@ -1,0 +1,22 @@
+:root { --encre:#1f2430; --fond:#f6f5fb; --accent:#5b3fa6; --doux:#e9e5f6; }
+* { box-sizing:border-box; } body { margin:0; font:16px/1.5 system-ui,sans-serif; color:var(--encre); background:var(--fond); }
+[hidden] { display:none !important; }
+.bandeau { background:var(--encre); color:#fff; text-align:center; padding:4px; font-size:13px; }
+header { display:flex; justify-content:space-between; align-items:center; padding:12px 24px; background:var(--accent); color:#fff; font-size:20px; }
+main { max-width:900px; margin:0 auto; padding:24px; }
+label { display:flex; flex-direction:column; gap:4px; margin-bottom:12px; font-weight:600; font-size:14px; }
+input, select, textarea { font:inherit; padding:8px 10px; border:1px solid #9a96aa; border-radius:10px; background:#fff; }
+button { font:inherit; font-weight:600; padding:9px 16px; border:2px solid var(--accent); border-radius:999px; background:var(--accent); color:#fff; cursor:pointer; }
+button.secondaire { background:#fff; color:var(--accent); } button.danger { background:#fff; border-color:#a3212f; color:#a3212f; }
+header button.secondaire { font-size:14px; }
+.ligne { display:flex; flex-wrap:wrap; gap:12px; align-items:flex-end; } .ligne label { margin:0; }
+.cartes { list-style:none; padding:0; display:grid; gap:8px; }
+.cartes button { width:100%; text-align:left; background:#fff; color:var(--encre); border:1px solid var(--doux); border-radius:14px; font-weight:400; }
+.cartes button:hover { border-color:var(--accent); }
+#connexion { max-width:360px; margin:0 auto; } #editeur textarea { resize:vertical; }
+header { background:#fff; color:var(--accent); border-bottom:1px solid var(--accent); }
+body { background:#fff; }
+h1 { font-weight:200; font-size:30px; letter-spacing:.12em; text-transform:uppercase; border-left:1px solid var(--encre); padding:8px 0 8px 14px; }
+button { border-radius:4px; } input, select, textarea { border-radius:4px; }
+.cartes { gap:0; } .cartes button { border:0; border-bottom:1px solid #d6d3e0; border-radius:0; padding:12px; }
+.cartes button:hover { background:var(--doux); }
