@@ -85,7 +85,8 @@ ouvrirDocument = function (d) {
 };
 inserer.onchange = () => {
   const t = $("contenu");
-  if (inserer.value) t.setRangeText(inserer.value + "\n", t.selectionStart, t.selectionEnd, "end");
+  if (inserer.value && t.value.includes(inserer.value)) dire("Cette information est déjà dans le document : elle n'est pas ajoutée une deuxième fois.");
+  else if (inserer.value) t.setRangeText(inserer.value + "\n", t.selectionStart, t.selectionEnd, "end");
   inserer.value = "";
 };
 

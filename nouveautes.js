@@ -67,7 +67,12 @@ async function lireDocx(fichier) {
   for (const nom of [...noms.filter((n) => n.includes("header")), "word/document.xml", ...noms.filter((n) => n.includes("footer"))]) {
     const xml = new DOMParser().parseFromString(parties[nom], "application/xml");
     for (const par of xml.getElementsByTagNameNS(W, "p")) {
-      const ligne = [...par.getElementsByTagNameNS(W, "*")].filter((e) => e.parentNode.localName === "r")
+      // une zone de texte Word est écrite en double dans le fichier : on ignore la copie de secours
+      let parent = par.parentNode;
+      while (parent && parent.localName !== "Fallback") parent = parent.parentNode;
+      if (parent) continue;
+      const paragraphe = (e) => { let a = e.parentNode; while (a && !(a.localName === "p" && a.namespaceURI === W)) a = a.parentNode; return a; };
+      const ligne = [...par.getElementsByTagNameNS(W, "*")].filter((e) => e.parentNode.localName === "r" && paragraphe(e) === par)
         .map((e) => (e.localName === "t" ? e.textContent : e.localName === "tab" ? "\t" : e.localName === "br" ? "\n" : "")).join("");
       if (ligne || nom === "word/document.xml") lignes.push(ligne);
     }

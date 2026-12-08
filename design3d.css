@@ -89,3 +89,30 @@
 @media (prefers-reduced-motion:reduce) { *, *::before, *::after { animation:none !important; transition:none !important; } }
 /* Le message reste visible en bas de l'écran, même quand on a fait défiler la page */
 @media screen { #message:not(:empty) { position:fixed; left:16px; right:16px; bottom:16px; z-index:50; max-width:720px; margin:0 auto; background:linear-gradient(90deg, #5a37d6, #a8228f); overflow-wrap:anywhere; max-height:40vh; overflow:auto; } }
+/* Version claire */
+@media screen {
+  :root { --clair:#232145; --cyan:#4b2fd0; --verre:rgba(255,255,255,.66); --bord:rgba(92,72,190,.22); }
+  html { background:#eef0ff; }
+  .bandeau { background:#2e2a66; }
+  #decor { background:radial-gradient(1000px 600px at 12% 8%, #cfc6ff 0%, transparent 60%), radial-gradient(900px 600px at 92% 30%, #ffd0f0 0%, transparent 55%), radial-gradient(900px 500px at 50% 110%, #bfefff 0%, transparent 60%), #f4f5ff; }
+  #sol { background-image:linear-gradient(rgba(92,72,190,.25) 1px, transparent 1px), linear-gradient(90deg, rgba(92,72,190,.25) 1px, transparent 1px); }
+  header { background:rgba(255,255,255,.78); color:var(--clair); box-shadow:0 10px 30px rgba(76,60,160,.15); }
+  header strong { background-image:linear-gradient(90deg, #35208f, #0a7ea8, #b0248f, #35208f); }
+  main > section { box-shadow:0 30px 60px rgba(76,60,160,.18), inset 0 1px 0 #fff; }
+  h1 { color:#2b1d7a; text-shadow:0 1px 0 #c3b6ff, 0 2px 0 #b3a4fb, 0 3px 0 #a393f2, 0 10px 18px rgba(76,60,160,.25); }
+  fieldset { background:rgba(255,255,255,.5); }
+  input, select, textarea { background:#fff; color:var(--clair); }
+  input::placeholder, textarea::placeholder { color:#6f6b93; }
+  option { background:#fff; color:var(--clair); }
+  input:focus, select:focus, textarea:focus { box-shadow:0 0 0 3px rgba(75,47,208,.22), 0 0 18px rgba(75,47,208,.18); }
+  input[readonly], textarea[readonly] { background:#ecebf7; }
+  #page { box-shadow:0 20px 44px rgba(76,60,160,.22), 0 0 0 1px var(--bord); }
+  button.secondaire { background:linear-gradient(160deg, #fff, #e9e6ff); color:#3a2aa0; box-shadow:0 5px 0 #b9b0ea, 0 10px 18px rgba(76,60,160,.18); }
+  button.secondaire:hover { box-shadow:0 7px 0 #b9b0ea, 0 16px 24px rgba(76,60,160,.22); }
+  .cartes button { color:var(--clair); background:linear-gradient(135deg, #fff, rgba(255,255,255,.7)); box-shadow:0 12px 26px rgba(76,60,160,.16); }
+  .cartes button:hover { background:linear-gradient(135deg, #e4ddff, #dcf6ff); box-shadow:0 22px 38px rgba(76,60,160,.24), 0 0 24px rgba(92,72,190,.2); }
+  .cartes button span:first-child { color:#2b1d7a; }
+  #menu label { color:var(--clair); }
+  #message:not(:empty) { color:#fff; }
+  .alerte { color:#fff; }
+}
