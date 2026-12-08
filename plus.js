@@ -222,3 +222,5 @@ ecran = function (nom) {
   gestion.hidden = nom !== "gestion";
 };
 $("editeur").addEventListener("submit", () => setTimeout(montrerHistorique, 800));
+// Si la page était déjà affichée avant le chargement de ce fichier, montrer quand même le menu
+menu.hidden = ["liste", "fiche", "edition"].every((id) => $(id).hidden);
