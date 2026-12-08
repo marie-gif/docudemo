@@ -1,12 +1,12 @@
 "use strict";
 const $ = (id) => document.getElementById(id);
 const MENTION = "DÉMONSTRATION - données inventées - document sans valeur";
-const db = window.supabase.createClient(window.CONFIG.url, window.CONFIG.cle);
+const db = window.supabase.createClient(window.CONFIG.url, window.CONFIG.cle, { auth: { persistSession: false } });
 let patient = null, doc = null, patients = [], sejours = [], praticiens = [], modeles = [];
 
 const dire = (texte) => { $("message").textContent = texte; };
 const date = (v) => new Date(v).toLocaleDateString("fr-FR");
-function ecran(nom) { for (const id of ["connexion", "liste", "fiche", "edition"]) $(id).hidden = id !== nom; $("sortir").hidden = nom === "connexion"; }
+function ecran(nom) { for (const id of ["connexion", "liste", "fiche", "edition"]) $(id).hidden = id !== nom; }
 async function lire(requete) { const { data, error } = await requete; if (error) { dire("Erreur : " + error.message); throw error; } return data; }
 function carte(texte, action) { const li = document.createElement("li"), b = document.createElement("button"); b.type = "button"; b.textContent = texte; b.onclick = action; li.append(b); return li; }
 function options(select, liste) { select.replaceChildren(...liste.map(([valeur, texte]) => new Option(texte, valeur))); }
@@ -39,14 +39,16 @@ async function ouvrirPatient(p) {
 }
 function ouvrirDocument(d) { doc = d; dire(""); $("titre").value = d.titre; $("contenu").value = d.contenu; ecran("edition"); }
 
-$("connexion").onsubmit = async (e) => {
-  e.preventDefault(); dire("");
-  const { error } = await db.auth.signInWithPassword({ email: window.CONFIG.compte, password: $("mdp").value });
-  $("mdp").value = "";
-  if (error) return dire("Mot de passe refusé.");
+// Accès par le lien : le mot de passe est écrit après le # (cette partie n'est pas envoyée à l'hébergeur)
+function refuser(texte) { ecran("connexion"); dire(texte); }
+async function entrer() {
+  const secret = location.hash.slice(1);
+  if (!secret) return refuser("Ouvrez le lien complet qui vous a été donné.");
+  const { error } = await db.auth.signInWithPassword({ email: window.CONFIG.compte, password: secret });
+  if (error) return refuser("Ce lien n'est pas valide.");
   await demarrer();
-};
-$("sortir").onclick = async () => { await db.auth.signOut(); location.reload(); };
+}
+window.onhashchange = () => location.reload();
 $("recherche").oninput = afficherPatients;
 for (const b of document.querySelectorAll("[data-retour]")) b.onclick = () => (b.dataset.retour === "fiche" ? ouvrirPatient(patient) : ecran("liste"));
 $("nouveau").onsubmit = async (e) => {
@@ -86,4 +88,4 @@ $("pdf").onclick = () => {
   telecharger(pdf.output("blob"), "pdf");
 };
 
-db.auth.getSession().then(({ data }) => (data.session ? demarrer() : ecran("connexion")));
+entrer();

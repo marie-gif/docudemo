@@ -4,14 +4,10 @@
 <meta name="robots" content="noindex">
 <title>DocuDémo</title><link rel="stylesheet" href="style.css"></head><body>
 <div class="bandeau">Démonstration - patients inventés - aucun usage médical</div>
-<header><strong>DocuDémo</strong><button id="sortir" class="secondaire" hidden>Se déconnecter</button></header>
+<header><strong>DocuDémo</strong></header>
 <main>
   <p id="message" role="status"></p>
-  <form id="connexion" hidden>
-    <h1>Accès démo</h1>
-    <label>Mot de passe<input type="password" id="mdp" required autocomplete="current-password"></label>
-    <button>Entrer</button>
-  </form>
+  <section id="connexion" hidden><h1>Accès réservé</h1></section>
   <section id="liste" hidden>
     <h1>Patients</h1>
     <label>Rechercher<input id="recherche" placeholder="Nom ou prénom"></label>
