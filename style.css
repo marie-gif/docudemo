@@ -55,3 +55,20 @@ input[type=color] { width:56px; height:42px; padding:2px; }
 /* Import et dictée */
 summary { cursor:pointer; } #importation details p { overflow-wrap:anywhere; }
 #importation input { max-width:100%; } #etat-dictee { font-size:13px; }
+/* Alerte, menu, impression */
+header { flex-wrap:wrap; gap:12px; }
+#menu label { flex-direction:row; align-items:center; gap:6px; font-size:14px; color:var(--encre); }
+#menu button { font-size:14px; padding:6px 12px; }
+#menu input { font-size:14px; max-width:100%; }
+.alerte { background:#b00020; color:#fff; font-weight:700; padding:12px; }
+.phrases, .gerer { margin-bottom:12px; }
+.phrases select, .phrases input, .gerer input { max-width:100%; }
+.gerer p { margin:0; overflow-wrap:anywhere; }
+#a-signer .cartes button { grid-template-columns:2fr 1.2fr 1fr 1fr; }
+#impression { display:none; }
+@media print {
+  body > *:not(#impression) { display:none !important; }
+  #impression { display:block; padding:24px; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  #impression .corps { white-space:pre-wrap; overflow-wrap:anywhere; }
+  .filigrane-impression { position:fixed; top:45%; left:0; right:0; text-align:center; font-size:72px; font-weight:700; color:#888; opacity:.18; transform:rotate(-35deg); }
+}
