@@ -8,7 +8,9 @@ const dire = (texte) => { $("message").textContent = texte; };
 const date = (v) => new Date(v).toLocaleDateString("fr-FR");
 function ecran(nom) { for (const id of ["connexion", "liste", "fiche", "edition"]) $(id).hidden = id !== nom; }
 async function lire(requete) { const { data, error } = await requete; if (error) { dire("Erreur : " + error.message); throw error; } return data; }
-function carte(texte, action) { const li = document.createElement("li"), b = document.createElement("button"); b.type = "button"; b.textContent = texte; b.onclick = action; li.append(b); return li; }
+function carte(colonnes, action) { const li = document.createElement("li"), b = document.createElement("button"); b.type = "button"; b.append(...colonnes.map((t) => { const s = document.createElement("span"); s.textContent = t; return s; })); b.onclick = action; li.append(b); return li; }
+function intertitre(texte) { const li = document.createElement("li"), h = document.createElement("h2"); h.textContent = texte; li.append(h); return li; }
+const TYPES = { compte_rendu: "Comptes rendus", ordonnance: "Ordonnances", courrier: "Courriers" };
 function options(select, liste) { select.replaceChildren(...liste.map(([valeur, texte]) => new Option(texte, valeur))); }
 
 async function demarrer() {
@@ -20,8 +22,8 @@ async function demarrer() {
 }
 function afficherPatients() {
   const q = $("recherche").value.trim().toLowerCase();
-  $("patients").replaceChildren(...patients.filter((p) => `${p.prenom} ${p.nom} ${p.prenom}`.toLowerCase().includes(q))
-    .map((p) => carte(`${p.prenom} ${p.nom} - né(e) le ${date(p.date_naissance)}`, () => ouvrirPatient(p))));
+  const trouves = patients.filter((p) => `${p.prenom} ${p.nom} ${p.prenom}`.toLowerCase().includes(q));
+  $("patients").replaceChildren(intertitre(`${trouves.length} patient(s)`), ...trouves.map((p) => carte([`${p.prenom} ${p.nom}`, "Né(e) le " + date(p.date_naissance)], () => ouvrirPatient(p))));
 }
 async function ouvrirPatient(p) {
   patient = p; dire("");
@@ -31,10 +33,13 @@ async function ouvrirPatient(p) {
   options($("modele"), modeles.map((m) => [m.id, m.titre]));
   options($("praticien"), praticiens.map((x) => [x.id, `Dr ${x.prenom} ${x.nom}`]));
   options($("sejour"), [["", "Hors séjour"], ...sejours.map((s) => [s.id, "Séjour du " + date(s.date_entree)])]);
-  $("documents").replaceChildren(...docs.map((d) => {
+  const ligne = (d) => {
     const pr = praticiens.find((x) => x.id === d.praticien_id);
-    return carte(`${d.titre} - Dr ${pr?.nom ?? "?"} - ${d.sejour_id ? "lié au séjour" : "hors séjour"} - ${date(d.cree_le)}`, () => ouvrirDocument(d));
-  }));
+    return carte([d.titre, "Dr " + (pr?.nom ?? "?"), d.sejour_id ? "Lié au séjour" : "Hors séjour", date(d.cree_le)], () => ouvrirDocument(d));
+  };
+  const types = [...new Set(docs.map((d) => d.type))].sort();
+  $("documents").replaceChildren(...types.flatMap((t) => [intertitre(TYPES[t] ?? t), ...docs.filter((d) => d.type === t).map(ligne)]));
+  if (!docs.length) $("documents").replaceChildren(intertitre("Aucun document"));
   ecran("fiche");
 }
 function ouvrirDocument(d) { doc = d; dire(""); $("titre").value = d.titre; $("contenu").value = d.contenu; ecran("edition"); }
