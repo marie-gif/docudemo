@@ -41,9 +41,9 @@ function ouvrirDocument(d) { doc = d; dire(""); $("titre").value = d.titre; $("c
 
 $("connexion").onsubmit = async (e) => {
   e.preventDefault(); dire("");
-  const { error } = await db.auth.signInWithPassword({ email: $("email").value, password: $("mdp").value });
+  const { error } = await db.auth.signInWithPassword({ email: window.CONFIG.compte, password: $("mdp").value });
   $("mdp").value = "";
-  if (error) return dire("Connexion refusée.");
+  if (error) return dire("Mot de passe refusé.");
   await demarrer();
 };
 $("sortir").onclick = async () => { await db.auth.signOut(); location.reload(); };
