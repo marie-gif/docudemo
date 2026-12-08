@@ -35,14 +35,40 @@ async function ouvrirPatient(p) {
   options($("sejour"), [["", "Hors séjour"], ...sejours.map((s) => [s.id, "Séjour du " + date(s.date_entree)])]);
   const ligne = (d) => {
     const pr = praticiens.find((x) => x.id === d.praticien_id);
-    return carte([d.titre, "Dr " + (pr?.nom ?? "?"), d.sejour_id ? "Lié au séjour" : "Hors séjour", date(d.cree_le)], () => ouvrirDocument(d));
+    return carte([d.titre + (d.signe_le ? " (signé)" : ""), "Dr " + (pr?.nom ?? "?"), d.sejour_id ? "Lié au séjour" : "Hors séjour", date(d.cree_le)], () => ouvrirDocument(d));
   };
   const types = [...new Set(docs.map((d) => d.type))].sort();
   $("documents").replaceChildren(...types.flatMap((t) => [intertitre(TYPES[t] ?? t), ...docs.filter((d) => d.type === t).map(ligne)]));
   if (!docs.length) $("documents").replaceChildren(intertitre("Aucun document"));
   ecran("fiche");
 }
-function ouvrirDocument(d) { doc = d; dire(""); $("titre").value = d.titre; $("contenu").value = d.contenu; ecran("edition"); }
+const mentionSignature = () => (doc.signe_le ? "Signé le " + new Date(doc.signe_le).toLocaleString("fr-FR") : "");
+function ouvrirDocument(d) {
+  doc = d; dire(""); $("titre").value = d.titre; $("contenu").value = d.contenu;
+  const signe = Boolean(d.signe_le);
+  $("titre").readOnly = $("contenu").readOnly = signe;
+  $("enregistrer").hidden = $("supprimer").hidden = $("zone-signature").hidden = signe;
+  $("signature-posee").hidden = !signe;
+  if (signe) { $("image-signature").src = d.signature; $("date-signature").textContent = mentionSignature(); }
+  effacer(); ecran("edition");
+}
+
+// Signature dessinée à la souris ou au doigt
+const toile = $("dessin"), crayon = toile.getContext("2d");
+let enCours = false, trace = false;
+function effacer() { crayon.clearRect(0, 0, toile.width, toile.height); enCours = trace = false; }
+function point(e) { const r = toile.getBoundingClientRect(); return [(e.clientX - r.left) * toile.width / r.width, (e.clientY - r.top) * toile.height / r.height]; }
+toile.onpointerdown = (e) => { enCours = true; toile.setPointerCapture(e.pointerId); crayon.lineWidth = 2.5; crayon.lineCap = "round"; crayon.beginPath(); crayon.moveTo(...point(e)); };
+toile.onpointermove = (e) => { if (!enCours) return; crayon.lineTo(...point(e)); crayon.stroke(); trace = true; };
+toile.onpointerup = toile.onpointercancel = () => { enCours = false; };
+$("effacer").onclick = effacer;
+$("signer").onclick = async () => {
+  if (!trace) return dire("Dessinez d'abord la signature.");
+  if (!confirm("Signer ce document ? Il ne pourra plus être modifié ni supprimé.")) return;
+  const valeurs = { titre: $("titre").value, contenu: $("contenu").value, signature: toile.toDataURL("image/png") };
+  const d = await lire(db.from("documents").update(valeurs).eq("id", doc.id).select().single());
+  Object.assign(doc, d); ouvrirDocument(doc); dire("Document signé et verrouillé.");
+};
 
 // Accès par le lien : le mot de passe est écrit après le # (cette partie n'est pas envoyée à l'hébergeur)
 function refuser(texte) { ecran("connexion"); dire(texte); }
@@ -78,11 +104,12 @@ $("supprimer").onclick = async () => {
 
 // Les exports reprennent le texte affiché à l'écran
 function telecharger(blob, ext) { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `document_${doc.id}.${ext}`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); }
-$("txt").onclick = () => telecharger(new Blob(["﻿", MENTION, "\n\n", $("titre").value, "\n\n", $("contenu").value], { type: "text/plain" }), "txt");
+$("txt").onclick = () => telecharger(new Blob(["﻿", MENTION, "\n\n", $("titre").value, "\n\n", $("contenu").value, "\n\n", mentionSignature()], { type: "text/plain" }), "txt");
 $("word").onclick = async () => {
-  const { Document, Paragraph, Packer, HeadingLevel, Header } = window.docx;
+  const { Document, Paragraph, Packer, HeadingLevel, Header, ImageRun } = window.docx;
+  const signature = doc.signe_le ? [new Paragraph(mentionSignature()), new Paragraph({ children: [new ImageRun({ type: "png", data: Uint8Array.from(atob(doc.signature.split(",")[1]), (c) => c.charCodeAt(0)), transformation: { width: 250, height: 80 } })] })] : [];
   const fichier = new Document({ sections: [{ headers: { default: new Header({ children: [new Paragraph(MENTION)] }) },
-    children: [new Paragraph({ text: $("titre").value, heading: HeadingLevel.HEADING_1 }), ...$("contenu").value.split("\n").map((l) => new Paragraph(l))] }] });
+    children: [new Paragraph({ text: $("titre").value, heading: HeadingLevel.HEADING_1 }), ...$("contenu").value.split("\n").map((l) => new Paragraph(l)), ...signature] }] });
   telecharger(await Packer.toBlob(fichier), "docx");
 };
 $("pdf").onclick = () => {
@@ -90,6 +117,7 @@ $("pdf").onclick = () => {
   const ecrire = (texte, taille) => { pdf.setFontSize(taille); for (const l of pdf.splitTextToSize(texte || " ", 180)) { if (y > 280) { pdf.addPage(); y = 15; } pdf.text(l, 15, y); y += taille / 2; } };
   ecrire(MENTION, 9); y += 6; ecrire($("titre").value, 16); y += 4;
   for (const l of $("contenu").value.split("\n")) ecrire(l, 11);
+  if (doc.signe_le) { if (y > 240) { pdf.addPage(); y = 15; } y += 6; ecrire(mentionSignature(), 11); pdf.addImage(doc.signature, "PNG", 15, y, 78, 25); }
   telecharger(pdf.output("blob"), "pdf");
 };
 

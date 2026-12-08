@@ -29,12 +29,23 @@
     <form id="editeur">
       <label>Titre<input id="titre" required></label>
       <label>Texte<textarea id="contenu" rows="16"></textarea></label>
-      <div class="ligne"><button>Enregistrer</button>
+      <div class="ligne"><button id="enregistrer">Enregistrer</button>
         <button type="button" class="secondaire" id="word">Word (.docx)</button>
         <button type="button" class="secondaire" id="pdf">PDF</button>
         <button type="button" class="secondaire" id="txt">Texte (.txt)</button>
         <button type="button" class="danger" id="supprimer">Supprimer</button></div>
     </form>
+    <div id="zone-signature">
+      <h2>Signature</h2>
+      <p>Dessinez la signature avec la souris ou le doigt. Après validation, le document ne pourra plus être modifié ni supprimé.</p>
+      <canvas id="dessin" width="500" height="160"></canvas>
+      <div class="ligne"><button type="button" class="secondaire" id="effacer">Effacer</button><button type="button" id="signer">Signer et verrouiller</button></div>
+    </div>
+    <div id="signature-posee" hidden>
+      <h2>Document signé et verrouillé</h2>
+      <img id="image-signature" alt="Signature" width="250" height="80">
+      <p id="date-signature"></p>
+    </div>
   </section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>

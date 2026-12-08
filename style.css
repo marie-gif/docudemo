@@ -37,3 +37,7 @@ h2 { font-size:15px; font-weight:600; letter-spacing:.08em; text-transform:upper
   .ligne { flex-direction:column; align-items:stretch; }
   .cartes button, #patients button { grid-template-columns:1fr; gap:2px; }
 }
+/* Signature */
+#dessin { display:block; width:100%; max-width:500px; border:1px dashed var(--accent); border-radius:4px; touch-action:none; cursor:crosshair; margin-bottom:12px; }
+#image-signature { border-bottom:1px solid var(--encre); max-width:100%; height:auto; }
+input[readonly], textarea[readonly] { background:#f3f2f7; }
