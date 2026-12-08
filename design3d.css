@@ -87,3 +87,5 @@
 @keyframes monter { from { opacity:0; transform:translateY(28px) scale(.97); } }
 @keyframes entrer { from { opacity:0; transform:perspective(1200px) rotateX(9deg) translateY(28px); } }
 @media (prefers-reduced-motion:reduce) { *, *::before, *::after { animation:none !important; transition:none !important; } }
+/* Le message reste visible en bas de l'écran, même quand on a fait défiler la page */
+@media screen { #message:not(:empty) { position:fixed; left:16px; right:16px; bottom:16px; z-index:50; max-width:720px; margin:0 auto; background:linear-gradient(90deg, #5a37d6, #a8228f); overflow-wrap:anywhere; max-height:40vh; overflow:auto; } }
